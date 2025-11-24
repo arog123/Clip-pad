@@ -4,28 +4,28 @@ from pathlib import Path
 import queue  # For thread-safe hotkey signaling
 import pyperclip
 from pynput import keyboard
-import rumps  # pip install rumps
+import rumps 
 
 class ClipboardManager(rumps.App):
     def __init__(self):
-        super().__init__(name="Clipboard", title="📋", quit_button=None)  # Use clipboard emoji as icon/title
+        super().__init__(name="Clipboard", title="📋", quit_button=None)
         self.history = []
         self.max_items = 50
         self.last_clipboard = ""
-        # Setup paths
+        
         self.config_dir = Path.home() / '.clipboard_manager'
         self.config_dir.mkdir(exist_ok=True)
         self.history_file = self.config_dir / 'history.json'
         self.config_file = self.config_dir / 'config.json'
-        # Load config and history
+
         self.load_config()
         self.load_history()
-        # Update menu initially
+
         self.update_menu()
-        # Setup hotkey
+
         self.setup_hotkey()
 
-    @rumps.timer(0.5)  # Check clipboard every 500ms
+    @rumps.timer(0.5)
     def check_clipboard(self, sender):
         try:
             current = pyperclip.paste()
@@ -35,13 +35,13 @@ class ClipboardManager(rumps.App):
                     self.history = self.history[:self.max_items]
                 self.save_history()
                 self.last_clipboard = current
-                self.update_menu()  # Update menu after adding new item
+                self.update_menu()
         except Exception as e:
             print(f"Error checking clipboard: {e}")
 
     def update_menu(self):
         self.menu.clear()
-        # History submenu
+
         history_submenu = rumps.MenuItem('History')
         if not self.history:
             history_submenu.add(rumps.MenuItem('No items yet'))
@@ -52,13 +52,13 @@ class ClipboardManager(rumps.App):
                 mi = rumps.MenuItem(preview, callback=lambda sender, i=idx: self.copy_item(i))
                 history_submenu.add(mi)
         self.menu.add(history_submenu)
-        # Clear History
+
         self.menu.add(rumps.MenuItem('Clear History', callback=self.clear_history))
-        # Settings
+
         self.menu.add(rumps.MenuItem('Settings', callback=self.show_settings))
-        # Separator
+
         self.menu.add(rumps.separator)
-        # Quit
+
         self.menu.add(rumps.MenuItem('Quit', callback=self.quit_app))
 
     def copy_item(self, idx):
@@ -139,13 +139,13 @@ class ClipboardManager(rumps.App):
         except Exception as e:
             print(f"Failed to start hotkey listener: {e}. Ensure Accessibility permissions are granted.")
 
-    @rumps.timer(0.1)  # Poll queue every 100ms
+    @rumps.timer(0.1) 
     def _process_hotkey_queue(self, sender):
         try:
             while True:
                 msg = self.hotkey_queue.get_nowait()
                 if msg == 'show_history':
-                    # Simulate click to open menu
+ 
                     self.nsstatusitem.button().performClick(None)
         except queue.Empty:
             pass
